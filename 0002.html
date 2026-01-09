@@ -1,0 +1,1298 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>包貝日記（本地版）</title>
+  <style>
+    :root{
+      --bg1:#fff1f5; --bg2:#fffbeb; --bg3:#eff6ff;
+      --card:rgba(255,255,255,.75);
+      --bd:rgba(0,0,0,.08);
+      --txt:#1f2937; --muted:#64748b;
+      --black:#0b0b0b;
+      --rose:#f43f5e;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0; font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", Arial;
+      color:var(--txt);
+      background: linear-gradient(to bottom, var(--bg1), var(--bg2), var(--bg3));
+      min-height:100vh;
+    }
+    header{
+      position:sticky; top:0; z-index:10;
+      backdrop-filter: blur(10px);
+      background: rgba(255,255,255,.55);
+      border-bottom:1px solid var(--bd);
+    }
+    .wrap{max-width:1080px; margin:0 auto; padding:14px 16px;}
+    .head{
+      display:flex; align-items:center; justify-content:space-between; gap:12px;
+    }
+    .brand{line-height:1.1}
+    .brand .t{font-weight:800; font-size:18px}
+    .brand .s{font-size:12px; color:var(--muted); margin-top:4px}
+    nav{display:flex; gap:8px; overflow:auto; padding-bottom:4px}
+    nav a{
+      display:inline-flex; align-items:center; justify-content:center;
+      padding:8px 10px; border-radius:14px;
+      font-size:13px; font-weight:700;
+      text-decoration:none; color:#475569;
+      border:1px solid transparent;
+      transition:.15s;
+      white-space:nowrap;
+    }
+    nav a:hover{background:rgba(255,255,255,.6)}
+    nav a.active{
+      color:#111827;
+      background:#fff;
+      border-color:var(--bd);
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
+    }
+
+    main{max-width:1080px; margin:0 auto; padding:18px 16px 40px}
+    footer{padding:28px 0; text-align:center; color:var(--muted); font-size:12px}
+
+    .grid{display:grid; gap:14px}
+    .grid2{display:grid; gap:14px}
+    @media(min-width:900px){ .grid2{grid-template-columns:1fr 1fr} }
+    .card{
+      border-radius:18px;
+      background: var(--card);
+      border:1px solid var(--bd);
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.06);
+      padding:14px;
+    }
+    .card h3{margin:0; font-size:15px; font-weight:800}
+    .sub{margin-top:6px; color:var(--muted); font-size:13px}
+    .row{display:flex; gap:10px; align-items:center}
+    .between{justify-content:space-between}
+    .btn{
+      appearance:none; border:1px solid var(--bd);
+      background:#fff; color:#111827;
+      padding:9px 12px; border-radius:14px;
+      font-weight:800; font-size:13px;
+      cursor:pointer;
+      transition:.12s;
+    }
+    .btn:hover{background:#f8fafc}
+    .btn.black{background:var(--black); color:#fff; border-color:var(--black)}
+    .btn.rose{background:var(--rose); color:#fff; border-color:var(--rose)}
+    .btn.link{background:transparent; border-color:transparent; color:#334155; padding:0}
+    .btn.danger{background:#fff1f2; border-color:#fecdd3; color:#e11d48}
+    input,select,textarea{
+      width:100%;
+      padding:10px 12px;
+      border-radius:14px;
+      border:1px solid var(--bd);
+      background:#fff;
+      outline:none;
+      font-size:14px;
+    }
+    textarea{min-height:120px; resize:vertical}
+    .pill{
+      display:inline-flex; align-items:center; gap:6px;
+      padding:6px 10px; border-radius:999px;
+      font-size:12px; font-weight:800;
+      border:1px solid var(--bd);
+      background:#fff;
+    }
+    .muted{color:var(--muted)}
+    .big{font-size:26px; font-weight:900}
+    .hint{font-size:12px; color:var(--muted)}
+
+    /* Characters */
+    .charCard{
+      text-align:center; cursor:pointer;
+      user-select:none;
+    }
+    .avatar{
+      width:92px; height:92px; border-radius:999px;
+      margin:10px auto 8px;
+      display:flex; align-items:center; justify-content:center;
+      position:relative;
+      border:1px solid rgba(0,0,0,.06);
+    }
+    .dog .avatar{background:#fef3c7}
+    .cow .avatar{background:#e0f2fe}
+    .emoji{font-size:46px}
+    .pop{
+      position:absolute; right:-6px; top:-6px;
+      font-size:20px;
+      opacity:0; transform:scale(.6);
+      pointer-events:none;
+    }
+    .spark{
+      position:absolute; left:-6px; top:-6px;
+      font-size:20px;
+      opacity:0; transform:translateY(0);
+      pointer-events:none;
+    }
+    .bounce .avatar{animation:bounce .45s ease}
+    .tilt .avatar{animation:tilt .55s ease}
+    .show-pop .pop{animation:pop .85s ease}
+    .show-spark .spark{animation:spark .9s ease}
+    @keyframes bounce{0%{transform:translateY(0)}50%{transform:translateY(-8px) scale(1.05)}100%{transform:translateY(0)}}
+    @keyframes tilt{0%{transform:rotate(0)}30%{transform:rotate(-3deg)}70%{transform:rotate(3deg)}100%{transform:rotate(0)}}
+    @keyframes pop{0%{opacity:0; transform:scale(.6)}20%{opacity:1; transform:scale(1.12)}100%{opacity:0; transform:scale(.9)}}
+    @keyframes spark{0%{opacity:0; transform:translateY(0)}20%{opacity:1}100%{opacity:0; transform:translateY(-16px)}}
+    .badges{display:flex; flex-wrap:wrap; gap:4px; justify-content:center; margin-top:6px}
+    .badge{font-size:18px}
+
+    /* List items */
+    .item{
+      border-radius:16px;
+      background:#fff;
+      border:1px solid rgba(0,0,0,.06);
+      padding:12px;
+    }
+    .itemTop{display:flex; align-items:center; justify-content:space-between; gap:10px}
+    .itemTitle{font-weight:900; font-size:13px}
+    .itemMeta{font-size:12px; color:var(--muted); margin-top:6px}
+    .itemText{margin-top:10px; font-size:14px; white-space:pre-wrap}
+    .hr{height:1px; background:rgba(0,0,0,.06); margin:10px 0; border:0}
+
+    /* Modal */
+    .overlay{
+      position:fixed; inset:0; background:rgba(15,23,42,.35);
+      display:none; align-items:center; justify-content:center;
+      padding:16px; z-index:50;
+    }
+    .overlay.on{display:flex}
+    .modal{
+      width:min(720px, 100%);
+      border-radius:18px; background:#fff;
+      border:1px solid rgba(0,0,0,.08);
+      box-shadow: 0 30px 80px rgba(0,0,0,.25);
+      padding:14px;
+    }
+    .modalHead{display:flex; align-items:center; justify-content:space-between; gap:10px}
+    .modalHead .t{font-weight:900}
+    .modalBody{margin-top:12px; display:grid; gap:10px}
+
+    /* Moments */
+    .momentImg{
+      width:100%; max-height:420px; object-fit:cover;
+      border-radius:16px;
+      border:1px solid rgba(0,0,0,.06);
+    }
+    .reactions{display:flex; gap:8px}
+    .rx{padding:6px 10px; border-radius:12px; border:1px solid rgba(0,0,0,.08); background:#fff; cursor:pointer; font-weight:900}
+    .rx:hover{background:#f8fafc}
+
+    /* Breathing dots */
+    .dot{
+      width:40px; height:40px; border-radius:999px;
+      border:1px solid rgba(0,0,0,.08);
+      background:#fff;
+      animation: breathe 1.2s ease infinite;
+    }
+    @keyframes breathe{0%{transform:scale(1)}50%{transform:scale(1.25)}100%{transform:scale(1)}}
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="wrap head">
+    <div class="brand">
+      <div class="t">包貝日記</div>
+      <div class="s">可愛、安靜、只屬於你們兩個人的回憶本（本地版）</div>
+    </div>
+    <nav id="nav"></nav>
+  </div>
+</header>
+
+<main id="app"></main>
+
+<footer>你們是一隊，不是對立面。🌿</footer>
+
+<!-- Modal -->
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <div class="modalHead">
+      <div class="t" id="modalTitle">Modal</div>
+      <button class="btn" id="modalClose">關閉</button>
+    </div>
+    <div class="modalBody" id="modalBody"></div>
+  </div>
+</div>
+
+<script>
+/* ===========================
+   0) Utilities (no imports)
+=========================== */
+const uid = () => (crypto?.randomUUID ? crypto.randomUUID() : ("id_" + Math.random().toString(16).slice(2) + Date.now().toString(16)));
+const now = () => Date.now();
+const pad2 = (n) => String(n).padStart(2,"0");
+
+function todayStr(d=new Date()){
+  return `${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`;
+}
+function daysBetween(startISO, endISO){
+  const s = new Date(startISO + "T00:00:00");
+  const e = new Date(endISO + "T00:00:00");
+  const diff = e.getTime() - s.getTime();
+  return Math.max(0, Math.floor(diff / 86400000));
+}
+function fmtDT(ts){
+  try { return new Date(ts).toLocaleString(); } catch { return String(ts); }
+}
+function escapeHtml(str){
+  return String(str).replace(/[&<>"']/g, (m)=>({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;" }[m]));
+}
+function linePreview(text, lines=2){
+  const arr = String(text||"").split("\n");
+  const p = arr.slice(0, lines).join("\n");
+  return { preview:p, hasMore:arr.length>lines };
+}
+
+/* ===========================
+   1) Data (moods, outfits)
+=========================== */
+const MOODS = [
+  ["happy","開心","😊"],["superhappy","超開心","😆"],["bliss","幸福","🥰"],["satisfied","滿足","😌"],["touched","感動","🥹"],
+  ["understood","被理解","🫶"],["safe","安心","🛟"],["calm","平靜","🧘‍♀️"],["relaxed","放鬆","🍃"],["expect","期待","✨"],
+  ["excited","興奮","🤩"],["sweet","甜甜的","🍬"],["clingy","想撒嬌","🐾"],["hug","想抱抱","🤗"],["missyou","想你","💭"],
+  ["seeyou","想見面","👀"],["inlove","戀愛感","💘"],["supported","被支持","🧸"],["hope","充滿希望","🌤️"],["recharge","充電中","🔋"],
+  ["focus","專注","🎧"],["grounded","踏實","🌱"],["grateful","感恩","🙏"],["proud","驕傲","😎"],["achieve","有成就感","🏆"],
+  ["normal","普通","🙂"],["numb","無感","😐"],["tired","疲累","😮‍💨"],["busy","好忙","🌀"],["stress","壓力大","📚"],
+  ["anxious","焦慮","😰"],["nervous","緊張","😬"],["irritated","煩躁","😖"],["wronged","委屈","🥺"],["sad","難過","😢"],
+  ["cry","想哭","😭"],["down","低落","🌧️"],["disappointed","失望","😞"],["lonely","孤單","🫥"],["hide","想躲起來","🫣"],
+  ["angry","生氣","😠"],["explode","爆炸","🤯"],["sulky","生悶氣","😤"],["drained","心累","🧱"],["empty","空虛","🕳️"],
+  ["jealous","嫉妒","😶‍🌫️"],["regret","後悔","😣"],["guilty","內疚","😔"],["heartache","心疼","💔"],["reconcile","想和好","🕊️"],
+].map(([id,label,emoji])=>({id,label,emoji}));
+
+const OUTFIT_CATALOG = [
+  { id:"hat_beanie", name:"毛帽", category:"hat", emoji:"🧢" },
+  { id:"hat_bow", name:"小蝴蝶結", category:"hat", emoji:"🎀" },
+  { id:"top_hoodie", name:"連帽外套", category:"top", emoji:"🧥" },
+  { id:"acc_glasses", name:"眼鏡", category:"accessory", emoji:"👓" },
+  { id:"acc_scarf", name:"圍巾", category:"accessory", emoji:"🧣" },
+  { id:"theme_travel", name:"旅行套裝", category:"theme", emoji:"🎒" },
+  { id:"theme_night", name:"睡衣夜帽", category:"theme", emoji:"🌙" },
+];
+
+const GENTLE_CARDS = [
+  "你已經很努力了，今天就到這裡也很好。",
+  "把今天放在枕頭旁，明天再慢慢整理。",
+  "你們是在同一邊的。",
+  "晚安。心可以先休息一下。",
+  "就算沒說出口，也不代表不在乎。",
+];
+
+/* ===========================
+   2) Local Store (no localforage)
+   - Uses localStorage only
+=========================== */
+const DB_NAME = "baobaenote_local";
+const K = {
+  settings: "settings",
+  counters: "counters",
+  dailyMoodMap: "dailyMoodMap",  // { [date]: moodId }
+  memories: "memories",
+  lowMood: "lowMoodNotes",
+  moments: "moments",
+  travel: "travelLogs",
+  advice: "adviceNotes",
+};
+
+function readJSON(key, fallback){
+  try{
+    const raw = localStorage.getItem(DB_NAME + ":" + key);
+    return raw ? JSON.parse(raw) : fallback;
+  }catch{ return fallback; }
+}
+function writeJSON(key, value){
+  try{
+    localStorage.setItem(DB_NAME + ":" + key, JSON.stringify(value));
+    return true;
+  }catch(e){
+    alert("儲存失敗：你的瀏覽器可能拒絕 localStorage，或空間不足。\n" + e);
+    return false;
+  }
+}
+
+const DEFAULT_SETTINGS = {
+  dogName: "小狗",
+  cowName: "小牛",
+  relationshipStartDate: todayStr(),
+  outfitState: { dog:{ selectedOutfitIds:[] }, cow:{ selectedOutfitIds:[] } }
+};
+
+const store = {
+  getSettings(){
+    return readJSON(K.settings, null) ?? DEFAULT_SETTINGS;
+  },
+  setSettings(next){
+    writeJSON(K.settings, next);
+  },
+
+  getCounters(){ return readJSON(K.counters, []); },
+  setCounters(list){ writeJSON(K.counters, list); },
+
+  getDailyMoodMap(){ return readJSON(K.dailyMoodMap, {}); },
+  setDailyMood(date, moodId){
+    const map = store.getDailyMoodMap();
+    map[date] = moodId;
+    writeJSON(K.dailyMoodMap, map);
+  },
+
+  getMemories(){ return readJSON(K.memories, []); },
+  addMemory(m){
+    const list = store.getMemories();
+    list.unshift({ id: uid(), createdAt: now(), ...m });
+    writeJSON(K.memories, list);
+  },
+  deleteMemory(id){
+    const list = store.getMemories().filter(x=>x.id!==id);
+    writeJSON(K.memories, list);
+  },
+
+  getLowMood(){ return readJSON(K.lowMood, []); },
+  addLowMood(n){
+    const list = store.getLowMood();
+    list.unshift({ id: uid(), createdAt: now(), ...n });
+    writeJSON(K.lowMood, list);
+  },
+  deleteLowMood(id){
+    const list = store.getLowMood().filter(x=>x.id!==id);
+    writeJSON(K.lowMood, list);
+  },
+
+  getMoments(){ return readJSON(K.moments, []); },
+  addMoment(m){
+    const list = store.getMoments();
+    list.unshift({ id: uid(), createdAt: now(), ...m });
+    writeJSON(K.moments, list);
+  },
+  reactMoment(momentId, who, reaction){
+    const list = store.getMoments();
+    const idx = list.findIndex(x=>x.id===momentId);
+    if(idx<0) return;
+    const item = list[idx];
+    item.reactions = { ...(item.reactions||{}), [who]: reaction };
+    list[idx] = { ...item };
+    writeJSON(K.moments, list);
+  },
+  deleteMoment(id){
+    const list = store.getMoments().filter(x=>x.id!==id);
+    writeJSON(K.moments, list);
+  },
+
+  // Travel/Advice：先保留資料結構（你要我補齊功能我再加）
+  getTravel(){ return readJSON(K.travel, []); },
+  setTravel(list){ writeJSON(K.travel, list); },
+  getAdvice(){ return readJSON(K.advice, []); },
+  setAdvice(list){ writeJSON(K.advice, list); },
+};
+
+/* ===========================
+   3) Simple Router (hash)
+=========================== */
+const ROUTES = [
+  { id:"home", label:"Home" },
+  { id:"interaction", label:"Interaction" },
+  { id:"memories", label:"Memories" },
+  { id:"low", label:"Low Mood" },
+  { id:"night", label:"Night" },
+  { id:"travel", label:"Travel" },
+  { id:"advice", label:"Advice" },
+  { id:"outfits", label:"Outfits" },
+  { id:"settings", label:"Settings" },
+];
+
+function route(){
+  const h = (location.hash || "#home").replace("#","");
+  return ROUTES.some(r=>r.id===h) ? h : "home";
+}
+function go(id){
+  location.hash = "#" + id;
+}
+
+/* ===========================
+   4) Modal helpers
+=========================== */
+const overlay = document.getElementById("overlay");
+const modalTitle = document.getElementById("modalTitle");
+const modalBody = document.getElementById("modalBody");
+document.getElementById("modalClose").onclick = () => closeModal();
+overlay.addEventListener("click", (e)=>{ if(e.target === overlay) closeModal(); });
+
+function openModal(title, bodyEl){
+  modalTitle.textContent = title;
+  modalBody.innerHTML = "";
+  modalBody.appendChild(bodyEl);
+  overlay.classList.add("on");
+}
+function closeModal(){ overlay.classList.remove("on"); }
+
+/* ===========================
+   5) UI building blocks
+=========================== */
+function el(tag, attrs={}, children=[]){
+  const n = document.createElement(tag);
+  for(const [k,v] of Object.entries(attrs||{})){
+    if(k==="class") n.className = v;
+    else if(k==="html") n.innerHTML = v;
+    else if(k.startsWith("on") && typeof v==="function") n.addEventListener(k.slice(2).toLowerCase(), v);
+    else n.setAttribute(k, v);
+  }
+  (children||[]).forEach(c=>{
+    if(c==null) return;
+    if(typeof c==="string") n.appendChild(document.createTextNode(c));
+    else n.appendChild(c);
+  });
+  return n;
+}
+function card(title, subtitle, child){
+  const c = el("section", { class:"card" }, [
+    el("h3", {}, [title]),
+    subtitle ? el("div", { class:"sub" }, [subtitle]) : null,
+    child
+  ]);
+  return c;
+}
+
+function characterCard(type, name, outfitIds){
+  const map = new Map(OUTFIT_CATALOG.map(o=>[o.id, o.emoji]));
+  const badges = (outfitIds||[]).map(id=>map.get(id)).filter(Boolean).slice(0,4);
+
+  const root = el("div", { class:`card charCard ${type}` });
+  root.appendChild(el("div", { class:"avatar" }, [
+    el("span", { class:"emoji" }, [ type==="dog" ? "🐶" : "🐮" ]),
+    el("span", { class:"pop" }, ["💗"]),
+    el("span", { class:"spark" }, ["✨"]),
+  ]));
+  root.appendChild(el("div", { style:"font-weight:900" }, [name]));
+  root.appendChild(el("div", { class:"hint" }, ["點我一下會有小反應"]));
+  const b = el("div", { class:"badges" }, badges.map(e=>el("span",{class:"badge"},[e])));
+  if(badges.length) root.appendChild(b);
+
+  root.addEventListener("click", ()=>{
+    // simple animation class toggles
+    if(type==="dog"){
+      root.classList.remove("bounce","show-pop");
+      void root.offsetWidth;
+      root.classList.add("bounce","show-pop");
+    }else{
+      root.classList.remove("tilt","show-spark");
+      void root.offsetWidth;
+      root.classList.add("tilt","show-spark");
+    }
+  });
+  return root;
+}
+
+function moodSelect(value, onChange){
+  const s = el("select", { }, [
+    el("option", { value:"", disabled:"true" }, ["今天心情如何？"]),
+    ...MOODS.map(m => el("option", { value:m.id }, [`${m.emoji} ${m.label}`])),
+  ]);
+  s.value = value || "";
+  s.addEventListener("change", ()=> onChange(s.value));
+  return s;
+}
+
+/* ===========================
+   6) Pages
+=========================== */
+function pageHome(){
+  const settings = store.getSettings();
+  const today = todayStr();
+  const moodMap = store.getDailyMoodMap();
+  const counters = store.getCounters();
+  const moments = store.getMoments();
+
+  const dogName = settings.dogName || "小狗";
+  const cowName = settings.cowName || "小牛";
+
+  const root = el("div", { class:"grid" });
+
+  // characters
+  root.appendChild(el("div", { class:"grid2" }, [
+    characterCard("dog", dogName, settings.outfitState?.dog?.selectedOutfitIds || []),
+    characterCard("cow", cowName, settings.outfitState?.cow?.selectedOutfitIds || []),
+  ]));
+
+  // companion days
+  const companionDays = (settings.relationshipStartDate ? (daysBetween(settings.relationshipStartDate, today) + 1) : 0);
+  root.appendChild(el("div", { class:"grid2" }, [
+    card("總陪伴天數", "", el("div", {}, [
+      el("div", { class:"big" }, [`我們在一起第 ${companionDays} 天`]),
+      el("div", { class:"sub" }, [`從 ${settings.relationshipStartDate} 算到今天 ${today}`]),
+    ])),
+    (function(){
+      const currentMoodId = moodMap[today] || "";
+      const mObj = MOODS.find(m=>m.id===currentMoodId);
+      const box = el("div", { class:"grid", style:"margin-top:10px" });
+
+      const row = el("div", { class:"row" }, [
+        moodSelect(currentMoodId, (id)=>{
+          store.setDailyMood(today, id);
+          render();
+        }),
+        el("div", { class:"muted", style:"min-width:90px;text-align:right;font-size:13px" }, [today])
+      ]);
+      box.appendChild(row);
+
+      if(mObj){
+        box.appendChild(el("div", { class:"item", style:"background:#fff1f2;border-color:#ffe4e6" }, [
+          el("div", { style:"font-weight:900;font-size:16px" }, [`${mObj.emoji} ${mObj.label}`]),
+          el("div", { class:"hint" }, ["這是你們今天共同的一筆小紀錄。"]),
+        ]));
+      }else{
+        box.appendChild(el("div", { class:"hint" }, ["還沒選也沒關係，慢慢來。"]));
+      }
+      return card("今日心情", "", box);
+    })()
+  ]));
+
+  // Counters
+  const counterBody = el("div", { class:"grid", style:"margin-top:10px" }, [
+    el("div", { class:"row between" }, [
+      el("div", { class:"hint" }, ["新增/編輯/刪除都會本地保存。"]),
+      el("button", { class:"btn black", onclick:()=>{
+        const next = { id:uid(), title:"第一次約會", startDate: today, createdAt: now() };
+        store.setCounters([next, ...store.getCounters()]);
+        render();
+      } }, ["+ 新增一筆"])
+    ]),
+    el("div", { class:"grid", id:"counterList" })
+  ]);
+  const counterCard = card("記日子（可新增多組）", "", counterBody);
+  root.appendChild(counterCard);
+
+  const counterList = counterBody.querySelector("#counterList");
+  if(!counters.length){
+    counterList.appendChild(el("div", { class:"hint" }, ["目前還沒有記日子。你可以先加「第一次約會」。"]));
+  }else{
+    counters.forEach(c=>{
+      const days = daysBetween(c.startDate, today) + 1;
+      const row = el("div", { class:"item" }, [
+        el("div", { class:"grid2" }, [
+          el("div", {}, [
+            el("div", { class:"hint" }, ["標題"]),
+            (function(){
+              const inp = el("input", { value: c.title });
+              inp.addEventListener("input", ()=>{
+                const list = store.getCounters().map(x=> x.id===c.id ? { ...x, title: inp.value } : x);
+                store.setCounters(list);
+              });
+              return inp;
+            })(),
+          ]),
+          el("div", {}, [
+            el("div", { class:"hint" }, ["起始日期"]),
+            (function(){
+              const inp = el("input", { type:"date", value: c.startDate });
+              inp.addEventListener("change", ()=>{
+                const list = store.getCounters().map(x=> x.id===c.id ? { ...x, startDate: inp.value } : x);
+                store.setCounters(list);
+                render();
+              });
+              return inp;
+            })(),
+          ])
+        ]),
+        el("div", { class:"itemMeta" }, [`已經過了 ${days} 天`]),
+        el("div", { class:"row between", style:"margin-top:8px" }, [
+          el("span", { class:"hint" }, [""]),
+          el("button", { class:"btn danger", onclick:()=>{
+            if(!confirm("確定要刪除這筆記日子嗎？")) return;
+            store.setCounters(store.getCounters().filter(x=>x.id!==c.id));
+            render();
+          } }, ["刪除"])
+        ])
+      ]);
+      counterList.appendChild(row);
+    });
+  }
+
+  // Moments
+  const momentsBody = el("div", { class:"grid", style:"margin-top:10px" }, [
+    el("div", { class:"row between" }, [
+      el("div", { class:"hint" }, ["像限時動態的分享體驗，但不會消失，只給你們看。"]),
+      el("button", { class:"btn rose", onclick:()=> openMomentModal(dogName, cowName) }, ["分享此刻"])
+    ]),
+    el("div", { class:"grid", id:"momentsList" })
+  ]);
+  root.appendChild(card("我們的動態牆（Moments）", "", momentsBody));
+
+  const momentsList = momentsBody.querySelector("#momentsList");
+  if(!moments.length){
+    momentsList.appendChild(el("div", { class:"hint" }, ["還沒有動態。你們可以先分享一張照片。"]));
+  }else{
+    moments.forEach(m=>{
+      const whoName = (m.author==="dog" ? dogName : cowName);
+      const item = el("div", { class:"item" }, [
+        el("img", { class:"momentImg", src: m.imageData }),
+        el("div", { class:"itemTop", style:"margin-top:10px" }, [
+          el("div", { class:"itemTitle" }, [`${whoName} · ${fmtDT(m.createdAt)}`]),
+          el("div", { class:"reactions" }, [
+            el("button", { class:"rx", title: `${dogName} 回應`, onclick:()=>{ store.reactMoment(m.id,"dog","heart"); render(); } }, ["❤️"]),
+            el("button", { class:"rx", title: `${cowName} 回應`, onclick:()=>{ store.reactMoment(m.id,"cow","received"); render(); } }, ["🤍"]),
+            el("button", { class:"rx", title: "抱抱", onclick:()=>{ store.reactMoment(m.id,"cow","hug"); render(); } }, ["🫶"]),
+          ])
+        ]),
+        m.caption ? el("div", { class:"itemText" }, [m.caption]) : null,
+        el("div", { class:"itemMeta" }, [
+          `回應狀態：${m.reactions?.dog ? dogName+" 已回應" : dogName+" 尚未回應"} · ${m.reactions?.cow ? cowName+" 已回應" : cowName+" 尚未回應"}`
+        ]),
+        el("div", { class:"row between", style:"margin-top:10px" }, [
+          el("span", { class:"hint" }, [""]),
+          el("button", { class:"btn danger", onclick:()=>{
+            if(!confirm("確定要刪除這則動態嗎？")) return;
+            store.deleteMoment(m.id); render();
+          } }, ["刪除"])
+        ])
+      ]);
+      momentsList.appendChild(item);
+    });
+  }
+
+  return root;
+}
+
+function openMomentModal(dogName, cowName){
+  const box = el("div", { class:"grid" });
+  const who = el("select", {}, [
+    el("option", { value:"dog" }, [dogName]),
+    el("option", { value:"cow" }, [cowName]),
+  ]);
+  const file = el("input", { type:"file", accept:"image/*", capture:"environment" });
+  const preview = el("div", {});
+  const caption = el("input", { placeholder:"想給你看這個 / 今天突然覺得好幸福（30～60字都可以）", maxlength:"60" });
+
+  let imageData = "";
+
+  file.addEventListener("change", ()=>{
+    const f = file.files?.[0];
+    if(!f) return;
+    const reader = new FileReader();
+    reader.onload = ()=> {
+      imageData = String(reader.result || "");
+      preview.innerHTML = "";
+      preview.appendChild(el("img", { class:"momentImg", src:imageData }));
+    };
+    reader.readAsDataURL(f);
+  });
+
+  box.appendChild(el("div", { class:"grid2" }, [
+    el("div", {}, [ el("div", { class:"hint" }, ["誰分享的"]), who ]),
+    el("div", {}, [ el("div", { class:"hint" }, ["上傳圖片（必填）"]), file ]),
+  ]));
+  box.appendChild(preview);
+  box.appendChild(el("div", {}, [ el("div", { class:"hint" }, ["短文字（可選）"]), caption ]));
+
+  const actions = el("div", { class:"row", style:"justify-content:flex-end;gap:8px" }, [
+    el("button", { class:"btn", onclick:()=>closeModal() }, ["取消"]),
+    el("button", { class:"btn black", onclick:()=>{
+      if(!imageData) return alert("請先上傳圖片。");
+      store.addMoment({
+        imageData,
+        caption: caption.value.trim() ? caption.value.trim() : undefined,
+        author: who.value
+      });
+      closeModal();
+      alert("已分享此刻 💛");
+      render();
+    } }, ["送出"])
+  ]);
+  box.appendChild(actions);
+
+  openModal("分享此刻", box);
+}
+
+function pageInteraction(){
+  const settings = store.getSettings();
+  const today = todayStr();
+  const moodMap = store.getDailyMoodMap();
+  const currentMoodId = moodMap[today] || "";
+  const dogName = settings.dogName || "小狗";
+  const cowName = settings.cowName || "小牛";
+
+  const root = el("div", { class:"grid" });
+
+  root.appendChild(el("div", { class:"grid2" }, [
+    characterCard("dog", dogName, settings.outfitState?.dog?.selectedOutfitIds || []),
+    characterCard("cow", cowName, settings.outfitState?.cow?.selectedOutfitIds || []),
+  ]));
+
+  // mood sync
+  const moodBox = el("div", { class:"grid", style:"margin-top:10px" });
+  const sel = moodSelect(currentMoodId, (id)=>{ store.setDailyMood(today, id); render(); });
+  moodBox.appendChild(el("div", { class:"row" }, [ sel, el("div",{class:"muted",style:"min-width:90px;text-align:right;font-size:13px"},[today]) ]));
+  const mObj = MOODS.find(m=>m.id===currentMoodId);
+  moodBox.appendChild(mObj
+    ? el("div",{class:"item",style:"background:#fff1f2;border-color:#ffe4e6"},[
+        el("div",{style:"font-weight:900;font-size:16px"},[`${mObj.emoji} ${mObj.label}`]),
+        el("div",{class:"hint"},["你可以在這裡修改，首頁會同步。"]),
+      ])
+    : el("div",{class:"hint"},["還沒選也沒關係。"])
+  );
+  root.appendChild(card("今日心情（同步首頁）","", moodBox));
+
+  // outfits shortcut
+  root.appendChild(card("角色換裝","不做壓力、不做金幣；只是你們的生活感。", el("div",{style:"margin-top:10px"},[
+    el("button",{class:"btn black", onclick:()=>go("outfits")},["去換裝"])
+  ])));
+
+  // memory form
+  const box = el("div",{class:"grid", style:"margin-top:10px"});
+  box.appendChild(el("div",{class:"row between"},[
+    el("div",{class:"hint"},["每次送出都會新增一筆，不會覆蓋。"]),
+    el("button",{class:"btn rose", onclick:()=>openSayModal(dogName,cowName)},["打開表單"])
+  ]));
+  root.appendChild(card("今天我想說的話（新增一筆回憶）","", box));
+
+  return root;
+}
+
+function openSayModal(dogName,cowName){
+  const today = todayStr();
+  const box = el("div",{class:"grid"});
+  const date = el("input",{type:"date", value: today});
+  const author = el("select",{},[
+    el("option",{value:"dog"},[dogName]),
+    el("option",{value:"cow"},[cowName]),
+  ]);
+  const content = el("textarea",{placeholder:"想記下來的一句話、一個感覺、或今天的細節…"});
+  box.appendChild(el("div",{class:"grid2"},[
+    el("div",{},[el("div",{class:"hint"},["日期"]), date]),
+    el("div",{},[el("div",{class:"hint"},["誰寫的"]), author]),
+  ]));
+  box.appendChild(el("div",{},[el("div",{class:"hint"},["內容"]), content]));
+
+  box.appendChild(el("div",{class:"row",style:"justify-content:flex-end;gap:8px"},[
+    el("button",{class:"btn",onclick:()=>closeModal()},["取消"]),
+    el("button",{class:"btn black",onclick:()=>{
+      if(!content.value.trim()) return alert("內容不能空白。");
+      store.addMemory({ date: date.value, author: author.value, content: content.value.trim() });
+      closeModal();
+      alert("已收進回憶 ✨（每次送出都會新增一筆，不會覆蓋）");
+      render();
+    }},["送出"])
+  ]));
+  openModal("今天我想說的話", box);
+}
+
+function pageMemories(){
+  const settings = store.getSettings();
+  const dogName = settings.dogName || "小狗";
+  const cowName = settings.cowName || "小牛";
+  const list = store.getMemories();
+
+  const root = el("div",{class:"grid"});
+  const q = el("input",{placeholder:"搜尋回憶內容關鍵字…"});
+  const who = el("select",{},[
+    el("option",{value:"all"},["全部作者"]),
+    el("option",{value:"dog"},[dogName]),
+    el("option",{value:"cow"},[cowName]),
+  ]);
+  const range = el("select",{},[
+    el("option",{value:"all"},["全部日期"]),
+    el("option",{value:"7"},["近 7 天"]),
+    el("option",{value:"30"},["近 30 天"]),
+  ]);
+  const listBox = el("div",{class:"grid", style:"margin-top:12px"});
+
+  function apply(){
+    const qq = q.value.trim().toLowerCase();
+    const w = who.value;
+    const r = range.value;
+    const nowTs = Date.now();
+
+    const within = (createdAt)=>{
+      if(r==="all") return true;
+      const days = (r==="7" ? 7 : 30);
+      return nowTs - createdAt <= days*86400000;
+    };
+
+    const filtered = list
+      .filter(m => (w==="all" ? true : m.author===w))
+      .filter(m => within(m.createdAt))
+      .filter(m => (qq ? String(m.content||"").toLowerCase().includes(qq) : true));
+
+    listBox.innerHTML="";
+    if(!filtered.length){
+      listBox.appendChild(el("div",{class:"hint"},["沒有符合的回憶。"]));
+      return;
+    }
+
+    filtered.forEach(m=>{
+      const authorName = (m.author==="dog"?dogName:cowName);
+      const {preview, hasMore} = linePreview(m.content, 2);
+      let open = false;
+
+      const text = el("div",{class:"itemText"},[preview + (hasMore ? " …" : "")]);
+
+      const item = el("div",{class:"item"},[
+        el("div",{class:"itemTop"},[
+          el("div",{class:"itemTitle"},[`${m.date} · ${authorName}`]),
+          el("div",{class:"row",style:"gap:12px"},[
+            el("button",{class:"btn link",onclick:()=>{
+              open = !open;
+              text.textContent = open ? (m.content||"") : (preview + (hasMore ? " …" : ""));
+            }},[open ? "收起" : "查看"]),
+            el("button",{class:"btn link",style:"color:#e11d48",onclick:()=>{
+              if(!confirm("確定要刪除這筆回憶嗎？（避免誤刪）")) return;
+              store.deleteMemory(m.id);
+              render();
+            }},["刪除"]),
+          ])
+        ]),
+        text,
+      ]);
+      listBox.appendChild(item);
+    });
+  }
+
+  q.addEventListener("input", apply);
+  who.addEventListener("change", apply);
+  range.addEventListener("change", apply);
+
+  const filters = el("div",{class:"grid2"},[
+    el("div",{},[q]),
+    el("div",{class:"grid2"},[who, range])
+  ]);
+  root.appendChild(card("回憶（列表很清楚）","搜尋 / 依誰寫 / 近 7 天 / 近 30 天", el("div",{},[
+    filters,
+    listBox
+  ])));
+  apply();
+  return root;
+}
+
+function pageLowMood(){
+  const settings = store.getSettings();
+  const dogName = settings.dogName || "小狗";
+  const cowName = settings.cowName || "小牛";
+  const list = store.getLowMood();
+  const today = todayStr();
+
+  const root = el("div",{class:"grid"});
+
+  const intro = el("div",{class:"grid"},[
+    el("div",{class:"muted"},["「現在先不用解決，先把感受放下來也可以。」"]),
+    el("div",{class:"muted"},["「你們是一隊，不是對立面。」"]),
+  ]);
+
+  const top = el("div",{class:"row between", style:"margin-top:10px"},[
+    el("button",{class:"btn black", onclick:()=>openLowMoodModal(dogName,cowName)},["寫下現在的想法"]),
+    el("div",{class:"hint"},["（這頁不評分，只是讓心有地方放）"])
+  ]);
+
+  root.appendChild(card("低潮（安靜、不評分）","吵架、意見不合、冷戰時的情緒整理", el("div",{},[intro, top])));
+
+  // list
+  const listBox = el("div",{class:"grid", style:"margin-top:10px"});
+  if(!list.length){
+    listBox.appendChild(el("div",{class:"hint"},["目前沒有低潮紀錄。"]));
+  }else{
+    list.forEach(n=>{
+      const authorName = (n.author==="dog"?dogName:cowName);
+      const {preview, hasMore} = linePreview(n.thoughts, 1);
+      let open=false;
+
+      const text = el("div",{class:"itemText"},[preview + (hasMore ? " …" : "")]);
+
+      const item = el("div",{class:"item"},[
+        el("div",{class:"itemTop"},[
+          el("div",{class:"itemTitle"},[`${n.date} · ${authorName} · `, el("span",{class:"muted"},[n.title || "（未命名）"])]),
+          el("div",{class:"row",style:"gap:12px"},[
+            el("button",{class:"btn link",onclick:()=>{
+              open=!open;
+              if(open){
+                const parts = [
+                  n.thoughts || ""
+                ];
+                if(n.needs) parts.push("\n需要："+n.needs);
+                if(n.nextStep) parts.push("\n下一步："+n.nextStep);
+                text.textContent = parts.join("\n");
+              }else{
+                text.textContent = preview + (hasMore ? " …" : "");
+              }
+            }},[open?"收起":"查看"]),
+            el("button",{class:"btn link",style:"color:#e11d48",onclick:()=>{
+              if(!confirm("確定要刪除這筆低潮紀錄嗎？（避免誤刪）")) return;
+              store.deleteLowMood(n.id);
+              render();
+            }},["刪除"]),
+          ])
+        ]),
+        text
+      ]);
+      listBox.appendChild(item);
+    });
+  }
+
+  root.appendChild(card("低潮清單（條列清楚）","日期 / 誰寫的 / 摘要，點開看全文", listBox));
+  return root;
+}
+
+function openLowMoodModal(dogName,cowName){
+  const today = todayStr();
+  const box = el("div",{class:"grid"});
+
+  const date = el("input",{type:"date", value: today});
+  const author = el("select",{},[
+    el("option",{value:"dog"},[dogName]),
+    el("option",{value:"cow"},[cowName]),
+  ]);
+  const title = el("input",{placeholder:"例如：溝通方式、誤會、疲累…（可選）"});
+  const thoughts = el("textarea",{placeholder:"我的想法（必填）"});
+  const needs = el("input",{placeholder:"被理解、冷靜、抱抱、時間…（可選）"});
+  const nextStep = el("input",{placeholder:"先不回訊息、明天再談、先道歉…（可選）"});
+
+  box.appendChild(el("div",{class:"grid2"},[
+    el("div",{},[el("div",{class:"hint"},["日期"]), date]),
+    el("div",{},[el("div",{class:"hint"},["誰寫的"]), author]),
+  ]));
+  box.appendChild(el("div",{},[el("div",{class:"hint"},["事件/主題（可選）"]), title]));
+  box.appendChild(el("div",{},[el("div",{class:"hint"},["我的想法（必填）"]), thoughts]));
+  box.appendChild(el("div",{class:"grid2"},[
+    el("div",{},[el("div",{class:"hint"},["我需要的是什麼（可選）"]), needs]),
+    el("div",{},[el("div",{class:"hint"},["我願意做到的下一步（可選）"]), nextStep]),
+  ]));
+  box.appendChild(el("div",{class:"row",style:"justify-content:flex-end;gap:8px"},[
+    el("button",{class:"btn",onclick:()=>closeModal()},["取消"]),
+    el("button",{class:"btn black",onclick:()=>{
+      if(!thoughts.value.trim()) return alert("「我的想法」必填。");
+      store.addLowMood({
+        date: date.value,
+        author: author.value,
+        title: title.value.trim() ? title.value.trim() : undefined,
+        thoughts: thoughts.value.trim(),
+        needs: needs.value.trim() ? needs.value.trim() : undefined,
+        nextStep: nextStep.value.trim() ? nextStep.value.trim() : undefined,
+      });
+      closeModal();
+      alert("已收進低潮清單。先放下也可以。🌿");
+      render();
+    }},["送出"])
+  ]));
+  openModal("寫下現在的想法", box);
+}
+
+function pageNight(){
+  const settings = store.getSettings();
+  const dogName = settings.dogName || "小狗";
+  const cowName = settings.cowName || "小牛";
+  const today = todayStr();
+  const lowList = store.getLowMood();
+  const hasLowToday = lowList.some(n=>n.date===today);
+
+  const root = el("div",{class:"grid"});
+  root.appendChild(card("夜晚（安靜、療癒、輕量）","你不需要把今天解釋清楚，先讓心慢下來就好。", el("div",{},[
+    el("div",{class:"item",style:"background:#f8fafc"},[
+      el("div",{style:"font-weight:900"},["我建議的夜晚互動清單（10 個）"]),
+      el("ul",{style:"margin:10px 0 0 18px;color:var(--muted);font-size:13px;display:grid;gap:6px"},[
+        el("li",{},["晚安抱抱：點一下 → 小回饋"]),
+        el("li",{},["今天最感謝的事（可存回憶）"]),
+        el("li",{},["今天最想對你說的一句話（可存回憶）"]),
+        el("li",{},["一起呼吸 10 秒（倒數圓點動畫）"]),
+        el("li",{},["替對方蓋被子（小回饋）"]),
+        el("li",{},["抽一句溫柔小卡（系統句庫）"]),
+        el("li",{},["今天辛苦了按鈕：按下 → 出現安慰句"]),
+        el("li",{},["明天想一起完成的小小事（一句話）"]),
+        el("li",{},["想念程度小滑桿（不評分，只顯示文字）"]),
+        el("li",{},["和好燈：若今天有低潮 → 提示「先放下，明天再說也可以」"]),
+      ]),
+      el("div",{class:"hint",style:"margin-top:8px"},["本地版先實作其中 6 個（下面按鈕）。"])
+    ])
+  ])));
+
+  const bubble = el("div",{class:"item",style:"display:none"});
+  const showBubble = (t)=>{
+    bubble.style.display="block";
+    bubble.textContent = t;
+  };
+
+  const grid = el("div",{class:"grid2", style:"margin-top:12px"});
+
+  // 1) goodnight hug
+  grid.appendChild(el("div",{class:"item",style:"background:#fff1f2;border-color:#ffe4e6"},[
+    el("div",{style:"font-weight:900"},["晚安抱抱"]),
+    el("div",{class:"hint"},["點一下 → 小回饋"]),
+    el("div",{style:"font-size:34px;marginTop:'8px'"},["🤗"]),
+    el("button",{class:"btn rose", style:"margin-top:10px", onclick:()=>showBubble("晚安，我在。🫶")},["點一下"])
+  ]));
+
+  // 2) gratitude save
+  grid.appendChild(el("div",{class:"item",style:"background:#fffbeb;border-color:#fde68a"},[
+    el("div",{style:"font-weight:900"},["今天最感謝的事（可存回憶）"]),
+    el("div",{class:"hint"},["寫一句就好"]),
+    el("div",{style:"font-size:34px;marginTop:'8px'"},["🙏"]),
+    el("button",{class:"btn black", style:"margin-top:10px", onclick:()=>openNightSaveModal("今日感謝", dogName, cowName, (author, text)=>{
+      store.addMemory({ date: today, author, content: `【今日感謝】${text}` });
+      showBubble("已收進回憶。今天的你，很溫柔。✨");
+    })},["寫一句並存回憶"])
+  ]));
+
+  // 3) say one sentence save
+  grid.appendChild(el("div",{class:"item",style:"background:#eff6ff;border-color:#dbeafe"},[
+    el("div",{style:"font-weight:900"},["今天最想對你說的一句話（可存回憶）"]),
+    el("div",{class:"hint"},["不用完美，只要真實"]),
+    el("div",{style:"font-size:34px;marginTop:'8px'"},["💬"]),
+    el("button",{class:"btn black", style:"margin-top:10px", onclick:()=>openNightSaveModal("想對你說", dogName, cowName, (author, text)=>{
+      store.addMemory({ date: today, author, content: `【想對你說】${text}` });
+      showBubble("已收進回憶。晚安。🫶");
+    })},["寫一句並存回憶"])
+  ]));
+
+  // 4) breathe 10 sec
+  let breathing = false;
+  let timer = null;
+  const breathBox = el("div",{class:"item"},[
+    el("div",{style:"font-weight:900"},["一起呼吸 10 秒"]),
+    el("div",{class:"hint"},["倒數圓點動畫"]),
+    el("div",{class:"row", style:"margin-top:10px;gap:12px"},[
+      el("div",{class:"dot", id:"dot"}),
+      el("div",{id:"sec", style:"font-weight:900"},["按下開始"]),
+    ]),
+    el("button",{class:"btn", style:"margin-top:10px", onclick:()=>{
+      if(breathing) return;
+      breathing = true;
+      let sec = 10;
+      breathBox.querySelector("#sec").textContent = `剩下 ${sec} 秒`;
+      timer = setInterval(()=>{
+        sec--;
+        if(sec<=0){
+          clearInterval(timer); breathing=false;
+          breathBox.querySelector("#sec").textContent = "完成了";
+          showBubble("呼…很好。就到這裡也可以。🌙");
+          return;
+        }
+        breathBox.querySelector("#sec").textContent = `剩下 ${sec} 秒`;
+      },1000);
+    }},["開始 10 秒"])
+  ]);
+  grid.appendChild(breathBox);
+
+  // 5) gentle card
+  grid.appendChild(el("div",{class:"item"},[
+    el("div",{style:"font-weight:900"},["抽一句溫柔小卡"]),
+    el("div",{class:"hint"},["系統句庫，輕輕地"]),
+    el("button",{class:"btn", style:"margin-top:10px", onclick:()=>{
+      const t = GENTLE_CARDS[Math.floor(Math.random()*GENTLE_CARDS.length)];
+      showBubble(t);
+    }},["抽一張"])
+  ]));
+
+  // 6) peace lamp
+  grid.appendChild(el("div",{class:"item"},[
+    el("div",{style:"font-weight:900"},["和好燈"]),
+    el("div",{class:"hint"},[hasLowToday ? "偵測到今天有低潮紀錄" : "今天沒有低潮紀錄"]),
+    el("button",{class:"btn", style:"margin-top:10px", onclick:()=>{
+      showBubble(hasLowToday ? "如果今天有點難，就先放下。明天再說也可以。🕯️" : "今晚先休息，明天再慢慢開始。🕯️");
+    }},["點亮"])
+  ]));
+
+  root.appendChild(card("今晚做一件小事就好","", el("div",{},[grid, bubble])));
+  return root;
+}
+
+function openNightSaveModal(title, dogName, cowName, onSave){
+  const box = el("div",{class:"grid"});
+  const author = el("select",{},[
+    el("option",{value:"dog"},[dogName]),
+    el("option",{value:"cow"},[cowName]),
+  ]);
+  const text = el("input",{placeholder:"寫一句就好", maxlength:"120"});
+  box.appendChild(el("div",{},[el("div",{class:"hint"},["誰寫的"]), author]));
+  box.appendChild(el("div",{},[el("div",{class:"hint"},["內容"]), text]));
+  box.appendChild(el("div",{class:"row",style:"justify-content:flex-end;gap:8px"},[
+    el("button",{class:"btn",onclick:()=>closeModal()},["取消"]),
+    el("button",{class:"btn black",onclick:()=>{
+      if(!text.value.trim()) return alert("請寫一句就好。");
+      onSave(author.value, text.value.trim());
+      closeModal();
+      render();
+    }},["存成回憶"])
+  ]));
+  openModal(title, box);
+}
+
+function pageSettings(){
+  const settings = store.getSettings();
+  const root = el("div",{class:"grid"});
+
+  const dog = el("input",{value: settings.dogName || "小狗"});
+  const cow = el("input",{value: settings.cowName || "小牛"});
+  const start = el("input",{type:"date", value: settings.relationshipStartDate || todayStr()});
+
+  const box = el("div",{class:"grid2", style:"margin-top:12px"},[
+    el("div",{},[el("div",{class:"hint"},["小狗名字（代表我）"]), dog]),
+    el("div",{},[el("div",{class:"hint"},["小牛名字（代表他）"]), cow]),
+  ]);
+
+  const save = el("button",{class:"btn black",onclick:()=>{
+    const next = {
+      ...settings,
+      dogName: dog.value.trim() || "小狗",
+      cowName: cow.value.trim() || "小牛",
+      relationshipStartDate: start.value || todayStr(),
+    };
+    store.setSettings(next);
+    alert("設定已保存 ✅");
+    render();
+  }},["保存"]);
+
+  root.appendChild(card("設定","資料會存在本機 localStorage（你電腦上的瀏覽器內）", el("div",{},[
+    box,
+    el("div",{style:"margin-top:10px"},[el("div",{class:"hint"},["在一起起始日（用來計算總陪伴天數）"]), start]),
+    el("div",{class:"row",style:"justify-content:flex-end;margin-top:12px"},[save]),
+    el("div",{class:"hint",style:"margin-top:8px"},["提示：如果你清除瀏覽器資料，內容會一起清掉。"])
+  ])));
+
+  return root;
+}
+
+function pageOutfits(){
+  const settings = store.getSettings();
+  const dogName = settings.dogName || "小狗";
+  const cowName = settings.cowName || "小牛";
+
+  const root = el("div",{class:"grid"});
+  let who = "dog";
+  let cat = "all";
+
+  const whoSel = el("select",{},[
+    el("option",{value:"dog"},[dogName]),
+    el("option",{value:"cow"},[cowName]),
+  ]);
+  const catSel = el("select",{},[
+    el("option",{value:"all"},["全部分類"]),
+    el("option",{value:"hat"},["帽子/頭飾"]),
+    el("option",{value:"top"},["上衣/外套"]),
+    el("option",{value:"accessory"},["配件"]),
+    el("option",{value:"theme"},["主題套裝"]),
+  ]);
+  const resetBtn = el("button",{class:"btn",onclick:()=>{
+    settings.outfitState = settings.outfitState || { dog:{selectedOutfitIds:[]}, cow:{selectedOutfitIds:[]} };
+    settings.outfitState[who] = { selectedOutfitIds: [] };
+    store.setSettings(settings);
+    render();
+  }},["恢復預設"]);
+
+  const grid = el("div",{style:"display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px"});
+  const gridWrap = el("div",{});
+  gridWrap.appendChild(grid);
+
+  function selectedIds(){
+    return settings.outfitState?.[who]?.selectedOutfitIds || [];
+  }
+  function toggle(id){
+    const set = new Set(selectedIds());
+    if(set.has(id)) set.delete(id); else set.add(id);
+    settings.outfitState = settings.outfitState || { dog:{selectedOutfitIds:[]}, cow:{selectedOutfitIds:[]} };
+    settings.outfitState[who] = { selectedOutfitIds: Array.from(set) };
+    store.setSettings(settings);
+    render();
+  }
+
+  function paint(){
+    who = whoSel.value;
+    cat = catSel.value;
+    grid.innerHTML="";
+    const list = OUTFIT_CATALOG.filter(o=> cat==="all" ? true : o.category===cat);
+    const sel = new Set(selectedIds());
+    list.forEach(o=>{
+      const on = sel.has(o.id);
+      const b = el("button",{
+        class:"btn",
+        style: `
+          text-align:left; padding:12px; border-radius:18px;
+          ${on ? "background:#0b0b0b;color:#fff;border-color:#0b0b0b" : "background:#fff"}
+        `,
+        onclick:()=>toggle(o.id)
+      },[
+        el("div",{style:"font-size:26px"},[o.emoji]),
+        el("div",{style:"font-weight:900;margin-top:6px"},[o.name]),
+        el("div",{class:"hint"},[o.category])
+      ]);
+      grid.appendChild(b);
+    });
+  }
+
+  whoSel.addEventListener("change", ()=>{ paint(); });
+  catSel.addEventListener("change", ()=>{ paint(); });
+
+  const controls = el("div",{class:"grid2", style:"margin-top:12px"},[
+    whoSel, catSel
+  ]);
+
+  root.appendChild(card("角色換裝（MVP）","不做壓力、不做金幣；你們只是換個「一起生活的樣子」。", el("div",{},[
+    controls,
+    el("div",{style:"margin-top:10px"},[resetBtn]),
+    gridWrap
+  ])));
+
+  paint();
+  return root;
+}
+
+function pageTravel(){
+  const root = el("div",{class:"grid"});
+  root.appendChild(card("Travel（骨架）","本地版先保留資料結構與頁面入口。你要我把旅遊新增/詳細/照片牆補齊，我可以直接接上 store。", el("div",{},[
+    el("div",{class:"itemText"},["目前：旅遊功能尚未完整實作（避免你一次貼上太大段）。\n你回我一句「要做 Travel 完整版」，我就把 Travel 全功能加進同一份 index.html。"])
+  ])));
+  return root;
+}
+
+function pageAdvice(){
+  const root = el("div",{class:"grid"});
+  root.appendChild(card("Advice（骨架）","本地版先保留資料結構與頁面入口。你要我把「長輩忠告」新增/列表/篩選/置頂/收藏補齊，我也可以。", el("div",{},[
+    el("div",{class:"itemText"},["目前：長輩忠告功能尚未完整實作（同上，先讓你跑得起來）。\n你回我一句「要做 Advice 完整版」，我就把 Advice 全功能加進同一份 index.html。"])
+  ])));
+  return root;
+}
+
+/* ===========================
+   7) Render
+=========================== */
+const app = document.getElementById("app");
+const nav = document.getElementById("nav");
+
+function renderNav(){
+  nav.innerHTML="";
+  const cur = route();
+  ROUTES.forEach(r=>{
+    const a = el("a", {
+      href: "#" + r.id,
+      class: (cur===r.id ? "active" : "")
+    }, [r.label]);
+    nav.appendChild(a);
+  });
+}
+
+function render(){
+  renderNav();
+  app.innerHTML="";
+  const r = route();
+  let page;
+  if(r==="home") page = pageHome();
+  else if(r==="interaction") page = pageInteraction();
+  else if(r==="memories") page = pageMemories();
+  else if(r==="low") page = pageLowMood();
+  else if(r==="night") page = pageNight();
+  else if(r==="settings") page = pageSettings();
+  else if(r==="outfits") page = pageOutfits();
+  else if(r==="travel") page = pageTravel();
+  else if(r==="advice") page = pageAdvice();
+  else page = pageHome();
+  app.appendChild(page);
+}
+window.addEventListener("hashchange", render);
+render();
+
+// Initialize if missing
+(function initOnce(){
+  const s = readJSON(K.settings, null);
+  if(!s) store.setSettings(DEFAULT_SETTINGS);
+})();
+</script>
+
+</body>
+</html>
